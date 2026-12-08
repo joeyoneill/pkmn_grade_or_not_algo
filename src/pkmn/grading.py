@@ -19,6 +19,8 @@ from pkmn.models import (
 
 DEFAULT_TIERS_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "grading_tiers.toml"
 
+type GradePriceMap = Mapping[str, float] | Mapping[int, float] | Mapping[int | str, float]
+
 CONDITION_GRADE_RANGES: dict[Condition, tuple[int, int, int]] = {
     Condition.EXCELLENT: (8, 9, 10),
     Condition.GOOD: (6, 7, 8),
@@ -143,7 +145,7 @@ def select_tier(
 
 
 def _lookup_grade_price(
-    graded_prices: Mapping[int | str, float],
+    graded_prices: GradePriceMap,
     grade: int | float,
 ) -> float | None:
     """Retrieve a price for an integer or decimal grade from string- or int-keyed maps."""
@@ -155,8 +157,9 @@ def _lookup_grade_price(
         candidates.append(f"{grade:g}")
 
     for key in candidates:
-        if key in graded_prices and graded_prices[key] is not None:
-            return float(graded_prices[key])
+        val = graded_prices.get(key)  # type: ignore[arg-type]
+        if val is not None:
+            return float(val)
     return None
 
 
@@ -284,7 +287,7 @@ def evaluate_card_grading(
     *,
     condition: Condition,
     ungraded_price: float | None,
-    graded_prices: Mapping[int | str, float],
+    graded_prices: GradePriceMap,
     tiers: Sequence[GradingTier],
     grader: str = "PSA",
     settings: GradingSettings | None = None,
@@ -354,7 +357,7 @@ def evaluate_card_grading(
 def evaluate_slab(
     *,
     existing_grade: float,
-    graded_prices: Mapping[int | str, float],
+    graded_prices: GradePriceMap,
     ungraded_price: float | None = None,
     grader: str = "PSA",
     quantity: int = 1,
@@ -399,7 +402,7 @@ def compare_graders(
     *,
     condition: Condition,
     ungraded_price: float | None,
-    graded_prices_by_grader: Mapping[str, Mapping[int | str, float]],
+    graded_prices_by_grader: Mapping[str, GradePriceMap],
     tiers_by_grader: Mapping[str, Sequence[GradingTier]],
     settings: GradingSettings | None = None,
     quantity: int = 1,

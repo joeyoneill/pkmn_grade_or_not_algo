@@ -367,10 +367,10 @@ Designed for fast local iteration without blocking a future standalone frontend:
 - [x] Write `tests/test_matcher.py` verifying match confidence and TTL refresh behavior.
 
 ### Phase 4 — Analysis Pipeline, CLI & Streamlit UI
-- [ ] Implement `analyzer.py` loading `v_inventory_latest` into Polars and running grading calculations into clean ungraded/slabbed output DataFrames.
-- [ ] Implement `cli.py` (`uv run pkmn analyze data/pkmn_slabs_box_sheet.csv --grader psa --out report.csv`).
-- [ ] Build `src/pkmn/ui/app.py` (Streamlit 3-tab UI with pre-analysis ambiguity gate, sidebar controls, KPI cards, interactive tables, match review overrides, and CSV download).
-- [ ] End-to-end verification on `data/pkmn_slabs_box_sheet.csv` using both `MockProvider` and a real free-tier `PokemonPriceTracker` API key.
+- [x] Implement `analyzer.py` loading `v_inventory_latest` into Polars and running grading calculations into clean ungraded/slabbed output DataFrames.
+- [x] Implement `cli.py` (`uv run pkmn analyze data/pkmn_slabs_box_sheet.csv --grader psa --out report.csv`).
+- [x] Build `src/pkmn/ui/app.py` (Streamlit 3-tab UI with pre-analysis ambiguity gate, sidebar controls, KPI cards, interactive tables, match review overrides, and CSV download).
+- [x] End-to-end verification on `data/pkmn_slabs_box_sheet.csv` using `MockProvider` (plus CLI & live `PokemonPriceTracker` readiness once `PPT_API_KEY` is added to `.env`).
 
 ### Phase 5 — Future Enhancements (Post-MVP)
 - [ ] Plug in paid provider (`PriceCharting` or `tcgapi.dev`) for richer CGC/BGS and historical sales data.
