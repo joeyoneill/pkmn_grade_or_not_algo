@@ -1,0 +1,240 @@
+# Seed configuration for grading companies, service tiers, and recommendation thresholds.
+#
+# On first run (`db.init_db()`), these values seed the `graders` and `grading_tiers` tables
+# in `data/pkmn.db`. After seeding, SQLite is the live source of truth so admins/UI can edit
+# fees at runtime without changing code. Run `db.seed_grading_tiers(overwrite=True)` to
+# reset SQLite from this file.
+
+[defaults]
+shipping_per_card = 5.00        # Amortized inbound + outbound shipping & insurance per card
+marketplace_fee_pct = 0.0       # Optional seller fee % (e.g., 0.1325 for 13.25% eBay fee)
+include_membership_tiers = false
+include_bulk_tiers = true
+
+[thresholds]
+strong_grade_min_mid_profit = 25.0
+strong_grade_max_min_loss = -15.0
+speculative_min_max_profit = 40.0
+
+################################################################
+
+[graders.PSA]
+name = "PSA (Professional Sports Authenticator)"
+default_shipping_per_card = 5.00
+
+[[graders.PSA.tiers]]
+name = "Bulk"
+fee = 31.99
+max_declared_value = 500.0
+min_cards = 15
+requires_membership = true
+turnaround_days = "90-110 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Value"
+fee = 39.99
+max_declared_value = 500.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "75-85 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Standard"
+fee = 59.99
+max_declared_value = 1000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "60-70 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Priority"
+fee = 79.99
+max_declared_value = 1500.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "40-50 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Express"
+fee = 199.00
+max_declared_value = 2500.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "20-30 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Super Express"
+fee = 349.00
+max_declared_value = 5000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "10-15 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Premier"
+fee = 599.00
+max_declared_value = 10000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "7-10 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Premium 1"
+fee = 999.00
+max_declared_value = 25000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "7-10 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Premium 2"
+fee = 1999.00
+max_declared_value = 50000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "7-10 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Premium 3"
+fee = 2999.00
+max_declared_value = 100000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "7-10 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Premium 5"
+fee = 4999.00
+max_declared_value = 250000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "7-10 business days"
+enabled = true
+
+[[graders.PSA.tiers]]
+name = "Premium 10"
+fee = 9999.00
+# max unlimited, omitted max_declared_value
+min_cards = 1
+requires_membership = false
+turnaround_days = "7-10 business days"
+enabled = true
+
+################################################################
+
+[graders.CGC]
+name = "CGC Cards"
+default_shipping_per_card = 5.00
+
+[[graders.CGC.tiers]]
+name = "Bulk"
+fee = 17.00
+max_declared_value = 500.0
+min_cards = 25
+requires_membership = false
+turnaround_days = "150 working days"
+enabled = true
+
+[[graders.CGC.tiers]]
+name = "Economy"
+fee = 20.00
+max_declared_value = 1000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "90 working days"
+enabled = true
+
+[[graders.CGC.tiers]]
+name = "Standard"
+fee = 55.00
+max_declared_value = 3000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "10 working days"
+enabled = true
+
+[[graders.CGC.tiers]]
+name = "Express"
+fee = 100.00
+max_declared_value = 10000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "5 working days"
+enabled = true
+
+[[graders.CGC.tiers]]
+name = "WalkThrough"
+fee = 300.00
+max_declared_value = 100000.0
+min_cards = 1
+requires_membership = false
+turnaround_days = "2 working days"
+enabled = true
+
+[[graders.CGC.tiers]]
+name = "Unlimited Value"
+fee = 300.00
+fee_pct_fmv = 0.01              # $300 + 1% Fair Market Value
+# max unlimited, omitted max_declared_value
+min_cards = 1
+requires_membership = false
+turnaround_days = "2 working days"
+enabled = true
+
+[[graders.CGC.tiers]]
+name = "Jumbo Card"
+fee = 20.00
+# max unlimited, omitted max_declared_value
+min_cards = 1
+requires_membership = false
+turnaround_days = "120 working days"
+is_jumbo = true
+enabled = true
+
+################################################################
+
+[graders.BGS]
+name = "Beckett Grading Services (BGS)"
+default_shipping_per_card = 5.00
+
+[[graders.BGS.tiers]]
+name = "Base"
+fee = 17.95
+min_cards = 1
+requires_membership = false
+turnaround_days = "120+ business days"
+enabled = true
+
+[[graders.BGS.tiers]]
+name = "Standard"
+fee = 34.95
+min_cards = 1
+requires_membership = false
+turnaround_days = "45 business days"
+enabled = true
+
+[[graders.BGS.tiers]]
+name = "Express"
+fee = 79.95
+min_cards = 1
+requires_membership = false
+turnaround_days = "15 business days"
+enabled = true
+
+[[graders.BGS.tiers]]
+name = "Priority"
+fee = 124.95
+min_cards = 1
+requires_membership = false
+turnaround_days = "5 business days"
+enabled = true
