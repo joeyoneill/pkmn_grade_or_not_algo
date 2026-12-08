@@ -361,10 +361,10 @@ Designed for fast local iteration without blocking a future standalone frontend:
 - [x] Write comprehensive unit tests in `tests/test_grading.py` and `tests/test_db.py` covering tier upcharge boundaries ($499 vs. $501), membership/bulk toggles, damaged/low-value/sparse-comp cards, marketplace fees, slab half-grade interpolation, and DB tier persistence/reset.
 
 ### Phase 3 — Pricing Providers & Card Matching
-- [ ] Implement `providers/base.py` and `providers/mock.py` (offline fixture provider).
-- [ ] Implement `providers/pokemon_price_tracker.py` (async `httpx` client with rate limiting, retries, EN/JP support, and `includeEbay=1` parsing) plus stub files for `pricecharting.py` and `tcgapi.py`.
-- [ ] Implement `matcher.py` using `rapidfuzz` on normalized `local_number`, `name`, `set`, `variant`, and `language`, outputting a confidence score (`0–100`) and respecting `match_locked` manual overrides in `cards`.
-- [ ] Write `tests/test_matcher.py` verifying match confidence and TTL refresh behavior.
+- [x] Implement `providers/base.py` and `providers/mock.py` (offline fixture provider).
+- [x] Implement `providers/pokemon_price_tracker.py` (async `httpx` client with rate limiting, retries, EN/JP support, and `includeEbay=true` parsing) plus stub files for `pricecharting.py` and `tcgapi.py`.
+- [x] Implement `matcher.py` using `rapidfuzz` on normalized `local_number`, `name`, `set`, `variant`, and `language`, outputting a confidence score (`0–100`) and respecting `match_locked` manual overrides in `cards`.
+- [x] Write `tests/test_matcher.py` verifying match confidence and TTL refresh behavior.
 
 ### Phase 4 — Analysis Pipeline, CLI & Streamlit UI
 - [ ] Implement `analyzer.py` loading `v_inventory_latest` into Polars and running grading calculations into clean ungraded/slabbed output DataFrames.

@@ -260,3 +260,64 @@ class SlabValuation(BaseModel):
     slab_premium: float | None = None
     quantity: int = Field(default=1, ge=1)
     total_slab_value: float | None = None
+
+
+class MatchStatus(StrEnum):
+    """Resolution status when matching a local card against a pricing provider."""
+
+    MATCHED = "Matched"
+    LOCKED = "Locked"
+    NEEDS_REVIEW = "Needs Review"
+    UNMATCHED = "Unmatched"
+
+
+class CardCatalogRecord(BaseModel):
+    """A unique card from the SQLite ``cards`` catalog joined with lookup metadata."""
+
+    card_id: int
+    card_number: str
+    local_number: str
+    printed_total: str | None = None
+    name: str
+    set_id: int
+    set_name: str
+    canonical_set_name: str | None = None
+    variant: str
+    language_code: str
+    language_name: str
+    matched_provider: str | None = None
+    provider_card_id: str | None = None
+    match_confidence: float | None = None
+    match_locked: bool = False
+
+
+class CardMatchCandidate(BaseModel):
+    """A candidate catalog entry returned by a pricing provider search."""
+
+    provider: str
+    provider_card_id: str
+    name: str
+    set_name: str
+    card_number: str = ""
+    variant: str = ""
+    language: str = "EN"
+    embedded_quote: PriceQuote | None = None
+
+
+class ScoredCandidate(BaseModel):
+    """A provider candidate paired with its fuzzy match confidence score."""
+
+    candidate: CardMatchCandidate
+    confidence: float = Field(..., ge=0.0, le=100.0)
+
+
+class MatchResult(BaseModel):
+    """Outcome of matching and refreshing prices for a single catalog card."""
+
+    card_id: int
+    status: MatchStatus
+    confidence: float = 0.0
+    matched_candidate: CardMatchCandidate | None = None
+    candidates: list[ScoredCandidate] = Field(default_factory=list)
+    quote: PriceQuote | None = None
+    used_cache: bool = False

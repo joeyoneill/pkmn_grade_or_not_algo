@@ -6,6 +6,7 @@ Python library, CLI, and local Streamlit app for analyzing self-graded Pokémon 
 - **[Implementation Plan & Checklist](./PLAN.md)** — Roadmap, grading economics, and phase tracker.
 - **[Database Architecture & Schema](./docs/database.md)** — ER diagram, SQLite table definitions, `v_inventory_latest` view, and usage examples.
 - **[CSV Ingestion & Normalization](./docs/ingestion.md)** — Required columns, `No.` parsing, and multi-condition ambiguity handling.
+- **[Pricing Providers & Card Matching](./docs/pricing_and_matching.md)** — Swappable provider protocol, PokemonPriceTracker v2 integration, `rapidfuzz` scoring, and TTL caching.
 
 ## Quickstart
 

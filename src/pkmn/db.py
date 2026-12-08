@@ -10,7 +10,13 @@ from pathlib import Path
 import polars as pl
 
 from pkmn.grading import load_seed_grading_config
-from pkmn.models import GraderInfo, GradingTier, NormalizedInventoryRow, PriceQuote
+from pkmn.models import (
+    CardCatalogRecord,
+    GraderInfo,
+    GradingTier,
+    NormalizedInventoryRow,
+    PriceQuote,
+)
 
 DEFAULT_DB_PATH = Path("data/pkmn.db")
 
@@ -763,6 +769,75 @@ class Database:
                 (day, provider.strip().lower()),
             ).fetchone()
             return int(row["calls_used"]) if row is not None else 0
+
+    def list_catalog_cards(
+        self,
+        *,
+        owner_id: int | None = None,
+        source_sheet: str | None = None,
+    ) -> list[CardCatalogRecord]:
+        """Return unique cards from ``cards`` (optionally scoped to an owner/sheet)."""
+        query = """
+            SELECT DISTINCT
+                c.id AS card_id,
+                c.card_number,
+                c.local_number,
+                c.printed_total,
+                c.name,
+                s.id AS set_id,
+                s.name AS set_name,
+                s.canonical_name AS canonical_set_name,
+                v.name AS variant,
+                l.code AS language_code,
+                l.name AS language_name,
+                p.code AS matched_provider,
+                c.provider_card_id,
+                c.match_confidence,
+                c.match_locked
+            FROM cards c
+            JOIN sets s ON s.id = c.set_id
+            JOIN variants v ON v.id = c.variant_id
+            JOIN languages l ON l.id = c.language_id
+            LEFT JOIN providers p ON p.id = c.provider_id
+        """
+        params: list[object] = []
+        if owner_id is not None or source_sheet is not None:
+            query += " JOIN inventory i ON i.card_id = c.id WHERE 1 = 1"
+            if owner_id is not None:
+                query += " AND i.owner_id = ?"
+                params.append(owner_id)
+            if source_sheet is not None:
+                query += " AND i.source_sheet = ?"
+                params.append(source_sheet)
+        query += " ORDER BY c.id"
+
+        with self.connect() as conn:
+            rows = conn.execute(query, params).fetchall()
+
+        return [
+            CardCatalogRecord(
+                card_id=int(row["card_id"]),
+                card_number=row["card_number"],
+                local_number=row["local_number"],
+                printed_total=row["printed_total"],
+                name=row["name"],
+                set_id=int(row["set_id"]),
+                set_name=row["set_name"],
+                canonical_set_name=row["canonical_set_name"],
+                variant=row["variant"],
+                language_code=row["language_code"],
+                language_name=row["language_name"],
+                matched_provider=row["matched_provider"],
+                provider_card_id=row["provider_card_id"],
+                match_confidence=(
+                    float(row["match_confidence"])
+                    if row["match_confidence"] is not None
+                    else None
+                ),
+                match_locked=bool(row["match_locked"]),
+            )
+            for row in rows
+        ]
 
     def load_inventory_df(
         self,
